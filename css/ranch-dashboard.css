@@ -1,0 +1,489 @@
+/**
+ * Ranch dashboard styles.
+ *
+ * Per DESIGN.md. Every rule is scoped under .ranch-dashboard (custom properties
+ * included) so nothing leaks into the FarmOS theme. Sentence case, no ALL CAPS
+ * except the small uppercased table headers. The FarmOS toolbar/header/page
+ * background are intentionally not styled.
+ */
+
+.ranch-dashboard {
+  --rd-brand:        #4A7C3F;
+  --rd-brand-dark:   #2F5227;
+  --rd-brand-light:  #EBF3E8;
+  --rd-amber:        #8B6914;
+  --rd-amber-light:  #FDF4DC;
+  --rd-red:          #8B2C2C;
+  --rd-red-light:    #FDF0F0;
+  --rd-blue:         #1E5A8A;
+  --rd-blue-light:   #EAF2FA;
+  --rd-surface:      #FFFFFF;
+  --rd-surface-2:    #F5F5F3;
+  --rd-border:       rgba(0, 0, 0, 0.10);
+  --rd-text:         #1A1A1A;
+  --rd-muted:        #6B7280;
+
+  color: var(--rd-text);
+}
+
+/* Stat cards ------------------------------------------------------------ */
+
+.ranch-dashboard .rd-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Reflow on a narrow FarmOS content region (no mobile-specific work). */
+@media (max-width: 900px) {
+  .ranch-dashboard .rd-cards {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+.ranch-dashboard .rd-card {
+  background: var(--rd-surface);
+  border: 0.5px solid var(--rd-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.ranch-dashboard a.rd-card--link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.ranch-dashboard a.rd-card--link:hover {
+  border-color: var(--rd-brand);
+  background: var(--rd-surface-2);
+}
+
+.ranch-dashboard .rd-card-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--rd-muted);
+}
+
+.ranch-dashboard .rd-card-value {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ranch-dashboard .rd-card-sub {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--rd-muted);
+}
+
+.ranch-dashboard .rd-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 3px;
+  vertical-align: 1px;
+}
+
+.ranch-dashboard .rd-dot--green { background: var(--rd-brand); }
+.ranch-dashboard .rd-dot--amber { background: var(--rd-amber); }
+.ranch-dashboard .rd-dot--red   { background: var(--rd-red); }
+.ranch-dashboard .rd-dot--blue  { background: var(--rd-blue); }
+
+/* Herd composition box -------------------------------------------------- */
+
+.ranch-dashboard .rd-composition {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: center;
+}
+
+.ranch-dashboard .rd-comp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.ranch-dashboard .rd-comp-row--head { font-weight: 600; }
+
+.ranch-dashboard .rd-comp-sub {
+  list-style: none;
+  margin: 0 0 2px;
+  padding: 0 0 0 12px;
+  font-size: 11px;
+  color: var(--rd-muted);
+}
+
+.ranch-dashboard .rd-comp-sub li { line-height: 1.5; }
+
+/* Fields & pastures panel ----------------------------------------------- */
+
+.ranch-dashboard .rd-panel { margin-bottom: 20px; }
+
+.ranch-dashboard .rd-panel-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.ranch-dashboard .rd-fields-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--rd-surface);
+  border: 0.5px solid var(--rd-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ranch-dashboard .rd-fields-unassigned td { color: var(--rd-muted); }
+
+/* Fields & Pastures page ------------------------------------------------ */
+
+.ranch-dashboard .rd-map {
+  height: 420px;
+  margin-bottom: 20px;
+  border: 0.5px solid var(--rd-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ranch-dashboard .rd-map .farm-map,
+.ranch-dashboard .rd-map [id^="farm-map"] {
+  width: 100%;
+  height: 100%;
+}
+
+.ranch-dashboard .rd-note {
+  font-size: 11px;
+  color: var(--rd-muted);
+  margin: 6px 0 0;
+}
+
+.ranch-dashboard .rd-empty {
+  font-size: 13px;
+  color: var(--rd-muted);
+  margin: 0;
+}
+
+/* Quick actions row ----------------------------------------------------- */
+
+.ranch-dashboard .rd-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.ranch-dashboard .rd-quick-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 0.5px solid var(--rd-border);
+  background: var(--rd-surface);
+  color: var(--rd-text);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.ranch-dashboard .rd-quick-link:hover { background: var(--rd-brand-light); }
+
+/* Status badges / ear tag (for use in the View row) --------------------- */
+
+.ranch-dashboard .rd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ranch-dashboard .rd-badge--healthy { background: var(--rd-brand-light); color: var(--rd-brand-dark); }
+.ranch-dashboard .rd-badge--alert   { background: var(--rd-red-light);   color: var(--rd-red); }
+.ranch-dashboard .rd-badge--monitor { background: var(--rd-amber-light); color: var(--rd-amber); }
+.ranch-dashboard .rd-badge--info    { background: var(--rd-blue-light);  color: var(--rd-blue); }
+
+.ranch-dashboard .rd-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--rd-brand-light);
+  color: var(--rd-brand-dark);
+}
+
+/* Embedded animal-list View --------------------------------------------- */
+
+.ranch-dashboard .views-exposed-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+  padding: 12px;
+  background: var(--rd-surface-2);
+  border-radius: 8px;
+}
+
+.ranch-dashboard .views-exposed-form select[multiple] {
+  min-width: 160px;
+  min-height: 92px;
+}
+
+.ranch-dashboard .views-element-container table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--rd-surface);
+  border: 0.5px solid var(--rd-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ranch-dashboard table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--rd-muted);
+  text-align: left;
+  padding: 8px 14px;
+  border-bottom: 0.5px solid var(--rd-border);
+}
+
+.ranch-dashboard table td {
+  padding: 9px 14px;
+  border-bottom: 0.5px solid var(--rd-border);
+  font-size: 13px;
+}
+
+.ranch-dashboard table tr:last-child td { border-bottom: none; }
+.ranch-dashboard table tr:hover td { background: var(--rd-surface-2); }
+
+/* Breeding workflow boxes ----------------------------------------------- */
+
+.ranch-dashboard .rb-flow {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.ranch-dashboard .rb-box {
+  flex: 1 1 0;
+  min-width: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border: 0.5px solid var(--rd-border);
+  border-radius: 10px;
+  background: var(--rd-surface);
+  text-decoration: none;
+  color: var(--rd-text);
+  text-align: center;
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.ranch-dashboard .rb-box:hover { background: var(--rd-surface-2); }
+
+.ranch-dashboard .rb-box.is-active {
+  border-color: var(--rd-brand);
+  box-shadow: 0 0 0 1px var(--rd-brand) inset;
+  background: var(--rd-brand-light);
+}
+
+.ranch-dashboard .rb-box-art {
+  display: block;
+  height: 38px;
+  margin-bottom: 4px;
+  opacity: 0.85;
+}
+
+.ranch-dashboard .rb-svg {
+  height: 38px;
+  width: auto;
+  max-width: 100%;
+}
+
+.ranch-dashboard .rb-box-count {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ranch-dashboard .rb-box-title {
+  font-size: 12px;
+  color: var(--rd-muted);
+}
+
+.ranch-dashboard .rb-box.is-active .rb-box-title { color: var(--rd-brand-dark); }
+
+.ranch-dashboard .rb-arrow {
+  align-self: center;
+  color: var(--rd-muted);
+  font-size: 14px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 800px) {
+  .ranch-dashboard .rb-arrow { display: none; }
+}
+
+.ranch-dashboard .rb-count-sub { color: var(--rd-muted); font-weight: 400; }
+
+/* Orange "breeding ready" tag on heifers. */
+.ranch-dashboard .rb-tag-ready {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--rd-amber-light);
+  color: var(--rd-amber);
+}
+
+/* Per-row action button. */
+.ranch-dashboard .rb-action-cell { text-align: right; white-space: nowrap; }
+
+.ranch-dashboard .rb-action {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 7px;
+  border: 0.5px solid var(--rd-brand);
+  background: var(--rd-brand);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ranch-dashboard .rb-action:hover { filter: brightness(0.95); }
+
+.ranch-dashboard .rb-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Collapsible exposed filter (wrapped by ranch-filter.js). */
+.ranch-dashboard details.ranch-filter {
+  margin-bottom: 16px;
+  border: 0.5px solid var(--rd-border);
+  border-radius: 10px;
+  background: var(--rd-surface);
+}
+
+.ranch-dashboard details.ranch-filter > summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  list-style-position: inside;
+}
+
+.ranch-dashboard details.ranch-filter[open] > summary {
+  border-bottom: 0.5px solid var(--rd-border);
+}
+
+.ranch-dashboard details.ranch-filter .views-exposed-form {
+  padding: 12px 14px;
+}
+
+/* Restructured exposed form (ranch-filter.js): filter fields collapse into the
+   <details>, while rows-per-page + actions stay visible above the table. */
+.ranch-dashboard .views-exposed-form.ranch-exposed {
+  display: block;
+  padding: 0;
+  background: none;
+}
+
+.ranch-dashboard .ranch-filter-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  padding: 12px 14px;
+}
+
+.ranch-dashboard .ranch-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-top: 12px;
+}
+
+.ranch-dashboard .rb-action + .rb-action { margin-left: 6px; }
+
+/* Weight & Growth table ------------------------------------------------- */
+.ranch-dashboard .rd-weight-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--rd-surface);
+  border: 0.5px solid var(--rd-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Breeding summary tile (home page). */
+.ranch-dashboard .rb-summary {
+  display: block;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border: 0.5px solid var(--rd-border);
+  border-radius: 10px;
+  background: var(--rd-surface);
+  text-decoration: none;
+  color: var(--rd-text);
+}
+
+.ranch-dashboard .rb-summary:hover { background: var(--rd-surface-2); }
+
+.ranch-dashboard .rb-summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.ranch-dashboard .rb-summary-go { font-size: 12px; font-weight: 500; color: var(--rd-brand); }
+
+.ranch-dashboard .rb-summary-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.ranch-dashboard .rb-summary-box { display: flex; align-items: baseline; gap: 6px; }
+
+.ranch-dashboard .rb-summary-count { font-size: 20px; font-weight: 600; line-height: 1; }
+
+.ranch-dashboard .rb-summary-label { font-size: 12px; color: var(--rd-muted); }
+
+/* Economics columns on the Weight & Growth page. */
+.ranch-dashboard .rd-weight-table .rd-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ranch-dashboard .rd-weight-table .rd-neg { color: #a12d2d; }
+
+/* Herd economics tile. */
+.ranch-dashboard .rd-econ .rd-neg { color: var(--rd-red); }
+.ranch-dashboard .rd-econ-sub { display: block; margin-top: 8px; font-size: 11px; color: var(--rd-muted); }

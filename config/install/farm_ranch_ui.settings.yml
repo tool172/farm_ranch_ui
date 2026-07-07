@@ -1,0 +1,26 @@
+# farm_ranch_ui.settings
+# Operational age thresholds for the breeding workflow, per normalised species
+# key (as produced by the species resolver: cattle, dairy_cattle, sheep, goat,
+# pig, horse, ...). Override per-site at /farm/settings/ranch.
+
+# Age (days) at which an immature female is flagged "breeding ready" and shown
+# in the Ready to Breed box.
+breeding_age_days:
+  cattle: 420
+  dairy_cattle: 390
+  sheep: 240
+  goat: 270
+  pig: 220
+  horse: 730
+
+# Age (days) at which a juvenile is old enough to wean (Weaning box).
+weaning_age_days:
+  cattle: 205
+  dairy_cattle: 60
+  sheep: 60
+  goat: 75
+  pig: 21
+  horse: 150
+
+# Show projected market value/margin on the cattle dashboard.
+show_market_pricing: true

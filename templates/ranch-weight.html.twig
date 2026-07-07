@@ -1,0 +1,83 @@
+{#
+/**
+ * @file
+ * Weight & Growth page.
+ *
+ * Available variables:
+ * - species: Species context (name, labels) from SpeciesResolver.
+ * - summary: Herd weight summary (count_weighed, total, avg_weight, avg_adg).
+ * - rows: Per-animal list, each with name, url, tag, weight, adg, last,
+ *   weigh_url.
+ *
+ * The page title is supplied by the route title callback. All markup is scoped
+ * under .ranch-dashboard so styles never leak into FarmOS.
+ */
+#}
+<div class="ranch-dashboard">
+
+  <div class="rd-cards">
+    <div class="rd-card" data-card="avg-adg">
+      <div class="rd-card-label">{{ 'Avg daily gain'|t }}</div>
+      <div class="rd-card-value">{{ summary.avg_adg }}</div>
+      <div class="rd-card-sub">
+        <span class="rd-dot rd-dot--green"></span>{{ 'herd average'|t }}
+      </div>
+    </div>
+    <div class="rd-card" data-card="avg-weight">
+      <div class="rd-card-label">{{ 'Avg weight'|t }}</div>
+      <div class="rd-card-value">{{ summary.avg_weight }}</div>
+      <div class="rd-card-sub">{{ 'latest weigh-in'|t }}</div>
+    </div>
+    <div class="rd-card" data-card="weighed">
+      <div class="rd-card-label">{{ 'Weighed'|t }}</div>
+      <div class="rd-card-value">{{ summary.count_weighed }} / {{ summary.total }}</div>
+      <div class="rd-card-sub">{{ 'animals with weights'|t }}</div>
+    </div>
+  </div>
+
+  <div class="rd-panel">
+    <div class="rb-panel-head">
+      <div class="rd-panel-title">{{ 'Per-animal weight & gain'|t }}</div>
+    </div>
+
+    {% if rows %}
+      <table class="rd-weight-table">
+        <thead>
+          <tr>
+            <th>{{ 'Animal'|t }}</th>
+            <th>{{ 'Tag'|t }}</th>
+            <th>{{ 'Latest weight'|t }}</th>
+            <th>{{ 'Avg daily gain'|t }}</th>
+            <th>{{ 'Last weighed'|t }}</th>
+            {% if show_running %}<th class="rd-num">{{ 'Running cost'|t }}</th>{% endif %}
+            {% if show_pricing %}
+              <th class="rd-num">{{ 'Proj. value'|t }}</th>
+              <th class="rd-num">{{ 'Margin'|t }}</th>
+            {% endif %}
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td><a href="{{ r.url }}">{{ r.name }}</a></td>
+              <td>{{ r.tag }}</td>
+              <td>{{ r.weight }}</td>
+              <td>{{ r.adg }}</td>
+              <td>{{ r.last }}</td>
+              {% if show_running %}<td class="rd-num">{{ r.running_cost }}</td>{% endif %}
+              {% if show_pricing %}
+                <td class="rd-num">{{ r.projected_value }}</td>
+                <td class="rd-num{{ r.margin_negative ? ' rd-neg' }}">{{ r.margin }}</td>
+              {% endif %}
+              <td class="rb-action-cell"><a class="rb-action" href="{{ r.weigh_url }}">{{ 'Weigh'|t }}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="rd-empty">{{ 'No animals in this species yet.'|t }}</p>
+    {% endif %}
+  </div>
+
+</div>

@@ -1,0 +1,256 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - asset.type.animal
+    - taxonomy.vocabulary.animal_type
+  module:
+    - asset
+    - better_exposed_filters
+    - farm_id_tag
+    - farm_ranch_ui
+    - options
+    - taxonomy
+  enforced:
+    module:
+      - farm_ranch_ui
+id: ranch_animals
+label: 'Ranch animals'
+module: views
+description: 'Animal list embedded in the species dashboard. The embed receives the species + child breed term IDs joined with "+" as its contextual argument (see DashboardController).'
+tag: ''
+base_table: asset_field_data
+base_field: id
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: Animals
+      fields:
+        name:
+          id: name
+          table: asset_field_data
+          field: name
+          entity_type: asset
+          entity_field: name
+          plugin_id: field
+          label: Name
+          settings:
+            link_to_entity: true
+        ranch_breeding_ready:
+          id: ranch_breeding_ready
+          table: asset_field_data
+          field: ranch_breeding_ready
+          plugin_id: ranch_breeding_ready
+          label: ''
+          exclude: false
+        ranch_life_stage:
+          id: ranch_life_stage
+          table: asset_field_data
+          field: ranch_life_stage
+          plugin_id: ranch_life_stage
+          label: 'Life stage'
+        animal_type_target_id:
+          id: animal_type_target_id
+          table: asset__animal_type
+          field: animal_type_target_id
+          entity_type: asset
+          entity_field: animal_type
+          plugin_id: field
+          label: Breed
+          type: entity_reference_label
+          settings:
+            link: false
+        sex_value:
+          id: sex_value
+          table: asset__sex
+          field: sex_value
+          entity_type: asset
+          entity_field: sex
+          plugin_id: field
+          label: Sex
+        id_tag_id:
+          id: id_tag_id
+          table: asset__id_tag
+          field: id_tag_id
+          entity_type: asset
+          entity_field: id_tag
+          plugin_id: field
+          label: Tag
+        archived:
+          id: archived
+          table: asset_field_data
+          field: archived
+          entity_type: asset
+          entity_field: archived
+          plugin_id: field
+          label: Status
+          type: boolean
+          settings:
+            format: custom
+            format_custom_false: Active
+            format_custom_true: Archived
+      pager:
+        type: full
+        options:
+          items_per_page: 25
+          expose:
+            items_per_page: true
+            items_per_page_label: Rows
+            items_per_page_options: '25, 50'
+            items_per_page_options_all: true
+            items_per_page_options_all_label: All
+      exposed_form:
+        type: bef
+        options:
+          submit_button: Apply
+          reset_button: true
+          reset_button_label: Reset
+          bef:
+            general:
+              autosubmit: false
+              autosubmit_exclude_textfield: false
+              autosubmit_textfield_delay: 500
+              input_required: false
+              allow_secondary: false
+              secondary_label: 'Advanced options'
+            filter:
+              sex_value:
+                plugin_id: default
+              animal_type_target_id:
+                plugin_id: default
+              name:
+                plugin_id: default
+      access:
+        type: none
+      cache:
+        type: tag
+      sorts:
+        name:
+          id: name
+          table: asset_field_data
+          field: name
+          entity_type: asset
+          entity_field: name
+          plugin_id: standard
+          order: ASC
+      arguments:
+        animal_type_target_id:
+          id: animal_type_target_id
+          table: asset__animal_type
+          field: animal_type_target_id
+          entity_type: asset
+          entity_field: animal_type
+          plugin_id: entity_target_id
+          default_action: empty
+          validate:
+            type: none
+          break_phrase: true
+      filters:
+        type:
+          id: type
+          table: asset_field_data
+          field: type
+          entity_type: asset
+          entity_field: type
+          plugin_id: bundle
+          value:
+            animal: animal
+        archived:
+          id: archived
+          table: asset_field_data
+          field: archived
+          entity_type: asset
+          entity_field: archived
+          plugin_id: boolean
+          value: '0'
+          exposed: false
+        name:
+          id: name
+          table: asset_field_data
+          field: name
+          entity_type: asset
+          entity_field: name
+          plugin_id: string
+          operator: contains
+          exposed: true
+          expose:
+            operator_id: name_op
+            label: Name
+            identifier: name
+        sex_value:
+          id: sex_value
+          table: asset__sex
+          field: sex_value
+          entity_type: asset
+          entity_field: sex
+          plugin_id: list_field
+          operator: or
+          exposed: true
+          expose:
+            operator_id: sex_op
+            label: Sex
+            identifier: sex
+            multiple: true
+        animal_type_target_id:
+          id: animal_type_target_id
+          table: asset__animal_type
+          field: animal_type_target_id
+          plugin_id: taxonomy_index_tid
+          operator: or
+          exposed: true
+          expose:
+            operator_id: breed_op
+            label: Breed
+            identifier: breed
+            multiple: true
+          vid: animal_type
+          type: select
+          hierarchy: false
+        disposition_value:
+          id: disposition_value
+          table: asset__disposition
+          field: disposition_value
+          entity_type: asset
+          entity_field: disposition
+          plugin_id: in_operator
+          operator: in
+          value:
+            active: active
+            leased_in: leased_in
+          group: 1
+          exposed: false
+      style:
+        type: table
+      row:
+        type: fields
+      query:
+        type: views_query
+      use_ajax: true
+      display_extenders: {  }
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - url
+        - url.query_args
+      tags: {  }
+  embed_1:
+    id: embed_1
+    display_title: Embed
+    display_plugin: embed
+    position: 1
+    display_options:
+      display_extenders: {  }
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - url
+        - url.query_args
+      tags: {  }

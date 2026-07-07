@@ -1,0 +1,12 @@
+# Species dashboard menus are generated dynamically in
+# farm_ranch_ui_menu_links_discovered_alter() — one "{Species} Dashboard"
+# submenu per animal_type species that has at least one active (on-farm) animal.
+# The cattle parent keeps the historical id `farm_ranch_ui.cattle_dashboard` so
+# the grazing module's "Grazing Plan" link (parent: farm_ranch_ui.cattle_dashboard)
+# still resolves. Only the site-wide settings link is static:
+
+farm_ranch_ui.settings:
+  title: 'Ranch UI'
+  parent: farm.settings
+  route_name: farm_ranch_ui.settings
+  description: 'Configure breeding and weaning age thresholds for the ranch dashboards.'

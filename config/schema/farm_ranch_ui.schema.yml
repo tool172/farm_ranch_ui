@@ -1,0 +1,19 @@
+farm_ranch_ui.settings:
+  type: config_object
+  label: 'Ranch UI settings'
+  mapping:
+    breeding_age_days:
+      type: sequence
+      label: 'Breeding-eligible age (days), per species'
+      sequence:
+        type: integer
+        label: 'Days'
+    weaning_age_days:
+      type: sequence
+      label: 'Weaning age (days), per species'
+      sequence:
+        type: integer
+        label: 'Days'
+    show_market_pricing:
+      type: boolean
+      label: 'Show market pricing (projected value/margin) on the cattle dashboard'

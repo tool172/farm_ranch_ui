@@ -1,0 +1,64 @@
+farm_ranch_ui.dashboard:
+  path: '/ranch/dashboard/{animal_type}'
+  defaults:
+    _controller: '\Drupal\farm_ranch_ui\Controller\DashboardController::view'
+    _title_callback: '\Drupal\farm_ranch_ui\Controller\DashboardController::title'
+  requirements:
+    _permission: 'access ranch ui'
+    _custom_access: '\Drupal\farm_ranch_ui\Access\DashboardAccess::check'
+
+farm_ranch_ui.fields:
+  path: '/ranch/dashboard/{animal_type}/fields'
+  defaults:
+    _controller: '\Drupal\farm_ranch_ui\Controller\DashboardController::fields'
+    _title: 'Fields & Pastures'
+  requirements:
+    _permission: 'access ranch ui'
+    _custom_access: '\Drupal\farm_ranch_ui\Access\DashboardAccess::check'
+
+farm_ranch_ui.breeding:
+  path: '/ranch/dashboard/{animal_type}/breeding'
+  defaults:
+    _controller: '\Drupal\farm_ranch_ui\Controller\DashboardController::breeding'
+    _title_callback: '\Drupal\farm_ranch_ui\Controller\DashboardController::breedingTitle'
+  requirements:
+    _permission: 'access ranch ui'
+    _custom_access: '\Drupal\farm_ranch_ui\Access\DashboardAccess::check'
+
+farm_ranch_ui.weight:
+  path: '/ranch/dashboard/{animal_type}/weight'
+  defaults:
+    _controller: '\Drupal\farm_ranch_ui\Controller\DashboardController::weight'
+    _title_callback: '\Drupal\farm_ranch_ui\Controller\DashboardController::weightTitle'
+  requirements:
+    _permission: 'access ranch ui'
+    _custom_access: '\Drupal\farm_ranch_ui\Access\DashboardAccess::check'
+
+farm_ranch_ui.settings:
+  path: '/farm/settings/ranch'
+  defaults:
+    _form: '\Drupal\farm_ranch_ui\Form\RanchSettingsForm'
+    _title: 'Ranch UI settings'
+  requirements:
+    _permission: 'administer farm'
+
+farm_ranch_ui.wean:
+  path: '/ranch/wean/{asset}'
+  defaults:
+    _form: '\Drupal\farm_ranch_ui\Form\WeanForm'
+    _title: 'Wean animal'
+  requirements:
+    _permission: 'access ranch ui'
+  options:
+    parameters:
+      asset:
+        type: 'entity:asset'
+
+farm_ranch_ui.wean_all:
+  path: '/ranch/dashboard/{animal_type}/wean-all'
+  defaults:
+    _form: '\Drupal\farm_ranch_ui\Form\WeanBatchForm'
+    _title: 'Wean all calves'
+  requirements:
+    _permission: 'access ranch ui'
+    _custom_access: '\Drupal\farm_ranch_ui\Access\DashboardAccess::check'

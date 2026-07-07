@@ -1,0 +1,87 @@
+{#
+/**
+ * @file
+ * Breeding workflow page: five stage boxes with live counts that filter the
+ * animal table below. Server-rendered — clicking a box reloads with ?box=id.
+ *
+ * Available variables:
+ * - species: species context from SpeciesResolver.
+ * - boxes: list of { id, title, count, active, url }.
+ * - active / active_title: the selected box id + its title.
+ * - rows: animals in the active box { id, name, url, tag, age, breeding_ready }.
+ */
+#}
+{# Simple cattle silhouettes — placeholders for AI-drawn art. Replace each
+   scene below (or drop images via CSS .rb-box-art background) as desired. #}
+{% macro cow(tx, s, c) %}
+  <g transform="translate({{ tx }},0) scale({{ s }})" fill="{{ c }}">
+    <ellipse cx="34" cy="20" rx="20" ry="10"/>
+    <circle cx="13" cy="16" r="7"/>
+    <rect x="6" y="15" width="8" height="5" rx="2"/>
+    <path d="M9 9 l-3 -6 M17 9 l3 -6" stroke="{{ c }}" stroke-width="2.5" fill="none"/>
+    <rect x="22" y="28" width="4" height="13"/><rect x="31" y="28" width="4" height="13"/>
+    <rect x="42" y="28" width="4" height="13"/><rect x="50" y="28" width="4" height="13"/>
+    <path d="M53 13 q8 5 4 16" stroke="{{ c }}" stroke-width="2.5" fill="none"/>
+  </g>
+{% endmacro %}
+{% macro stageArt(id) %}
+  {% import _self as m %}
+  <svg class="rb-svg" viewBox="0 0 132 50" aria-hidden="true">
+    {% if id == 'ready_to_breed' %}{{ m.cow(40, 0.8, '#8B6914') }}
+    {% elseif id == 'breeding' %}{{ m.cow(2, 0.7, '#4A7C3F') }}{{ m.cow(62, 0.95, '#2F5227') }}
+    {% elseif id == 'preg_checking' %}{{ m.cow(40, 0.95, '#4A7C3F') }}
+    {% elseif id == 'calving' %}{{ m.cow(12, 0.85, '#4A7C3F') }}{{ m.cow(84, 0.45, '#4A7C3F') }}
+    {% elseif id == 'weaning' %}{{ m.cow(4, 0.78, '#4A7C3F') }}<line x1="70" y1="4" x2="70" y2="46" stroke="#8B2C2C" stroke-width="3"/>{{ m.cow(84, 0.45, '#4A7C3F') }}
+    {% endif %}
+  </svg>
+{% endmacro %}
+{% import _self as art %}
+<div class="ranch-dashboard ranch-breeding-page">
+
+  {# Workflow stage boxes. #}
+  <div class="rb-flow">
+    {% for box in boxes %}
+      <a class="rb-box rb-box-{{ box.id }}{{ box.active ? ' is-active' : '' }}" href="{{ box.url }}">
+        <span class="rb-box-art">{{ art.stageArt(box.id) }}</span>
+        <span class="rb-box-count">{{ box.count }}</span>
+        <span class="rb-box-title">{{ box.title }}</span>
+      </a>
+      {% if not loop.last %}<span class="rb-arrow" aria-hidden="true">→</span>{% endif %}
+    {% endfor %}
+  </div>
+
+  {# Animals in the selected stage. #}
+  <div class="rd-panel">
+    <div class="rd-panel-title rb-panel-head">
+      <span>{{ active_title }} <span class="rb-count-sub">· {{ rows|length }}</span></span>
+      {% if wean_all_url %}<a class="rb-action rb-wean-all" href="{{ wean_all_url }}">{{ 'Wean all'|t }}</a>{% endif %}
+    </div>
+    {% if rows %}
+      <table class="rd-fields-table rb-table">
+        <thead>
+          <tr>
+            <th>{{ 'Animal'|t }}</th>
+            <th>{{ 'Tag'|t }}</th>
+            <th>{{ 'Age'|t }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td><a href="{{ r.url }}">{{ r.name }}</a></td>
+              <td>{{ r.tag ?: '—' }}</td>
+              <td>{{ r.age }}</td>
+              <td class="rb-action-cell">
+                {% for a in r.actions %}<a class="rb-action" href="{{ a.url }}">{{ a.label }}</a>{% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="rd-empty">{{ 'Nothing in this stage right now.'|t }}</p>
+    {% endif %}
+  </div>
+
+</div>

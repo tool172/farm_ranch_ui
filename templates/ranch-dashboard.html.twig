@@ -1,0 +1,110 @@
+{#
+/**
+ * @file
+ * Species dashboard layout.
+ *
+ * Available variables:
+ * - species: Species context (name, labels, etc.) from SpeciesResolver.
+ * - cards: List of summary cards, each with id, label, value, sub, dot.
+ * - quick_links: Links to existing FarmOS quick forms (currently empty).
+ * - animals_view: Render array for the embedded ranch_animals View.
+ *
+ * The page title ("{Species} dashboard") is supplied by the route title
+ * callback and rendered by the FarmOS page template, so it is not repeated here.
+ * All markup is scoped under .ranch-dashboard so styles never leak into FarmOS.
+ */
+#}
+<div class="ranch-dashboard">
+
+  {% if cards %}
+    <div class="rd-cards">
+      {% for card in cards %}
+        {% if card.url %}<a class="rd-card rd-card--link" href="{{ card.url }}" data-card="{{ card.id }}">{% else %}<div class="rd-card" data-card="{{ card.id }}">{% endif %}
+          <div class="rd-card-label">{{ card.label }}</div>
+          <div class="rd-card-value">{{ card.value }}</div>
+          {% if card.sub %}
+            <div class="rd-card-sub">
+              {% if card.dot %}<span class="rd-dot rd-dot--{{ card.dot }}"></span>{% endif %}
+              {{ card.sub }}
+            </div>
+          {% endif %}
+        {% if card.url %}</a>{% else %}</div>{% endif %}
+
+        {# Herd composition box sits immediately right of the first card (Total head). #}
+        {% if loop.first and composition %}
+          <div class="rd-card rd-composition" data-card="composition">
+            <div class="rd-comp-row rd-comp-row--head">
+              <span>{{ 'Active'|t }} {{ composition.bull_label }}</span><span>{{ composition.bulls }}</span>
+            </div>
+            <div class="rd-comp-row rd-comp-row--head">
+              <span>{{ 'Active'|t }} {{ composition.cow_label }}</span><span>{{ composition.cows }}</span>
+            </div>
+            <ul class="rd-comp-sub">
+              <li>{{ composition.pregnant }} {{ 'pregnant'|t }}</li>
+              <li>{{ composition.open }} {{ 'open'|t }}</li>
+              <li>{{ composition.exposed }} {{ 'exposed'|t }}</li>
+              {% if composition.ready_to_breed is defined %}
+                <li>{{ composition.ready_to_breed }} {{ 'ready to breed'|t }}</li>
+              {% endif %}
+            </ul>
+            <div class="rd-comp-row rd-comp-row--head">
+              <span>{{ 'Active'|t }} {{ composition.calf_label }}</span><span>{{ composition.calves }}</span>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if quick_links %}
+    <div class="rd-quick">
+      {% for link in quick_links %}
+        <a class="rd-quick-link" href="{{ link.url }}">{{ link.label }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {# Breeding summary tile — at-a-glance counts linking to the breeding page. #}
+  {% if breeding_summary %}
+    <a class="rb-summary" href="{{ breeding_summary.url }}">
+      <span class="rb-summary-head">{{ 'Breeding'|t }} <span class="rb-summary-go">{{ 'View →'|t }}</span></span>
+      <span class="rb-summary-boxes">
+        {% for box in breeding_summary.boxes %}
+          <span class="rb-summary-box">
+            <span class="rb-summary-count">{{ box.count }}</span>
+            <span class="rb-summary-label">{{ box.title }}</span>
+          </span>
+        {% endfor %}
+      </span>
+    </a>
+  {% endif %}
+
+  {# Herd economics tile — running cost vs projected market value (YTD). #}
+  {% if economics %}
+    <a class="rb-summary rd-econ" href="{{ economics.url }}">
+      <span class="rb-summary-head">{{ 'Herd economics (YTD)'|t }} <span class="rb-summary-go">{{ 'View →'|t }}</span></span>
+      <span class="rb-summary-boxes">
+        <span class="rb-summary-box">
+          <span class="rb-summary-count">{{ economics.running_cost }}</span>
+          <span class="rb-summary-label">{{ 'Running cost'|t }}</span>
+        </span>
+        {% if economics.has_pricing %}
+          <span class="rb-summary-box">
+            <span class="rb-summary-count">{{ economics.projected_value }}</span>
+            <span class="rb-summary-label">{{ 'Projected value'|t }}</span>
+          </span>
+          <span class="rb-summary-box">
+            <span class="rb-summary-count{{ economics.margin_negative ? ' rd-neg' }}">{{ economics.margin }}</span>
+            <span class="rb-summary-label">{{ 'Net margin'|t }}</span>
+          </span>
+        {% endif %}
+      </span>
+      <span class="rd-econ-sub">{{ economics.sub }}</span>
+    </a>
+  {% endif %}
+
+  <div class="rd-animals">
+    {{ animals_view }}
+  </div>
+
+</div>

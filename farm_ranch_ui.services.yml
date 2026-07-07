@@ -1,0 +1,22 @@
+services:
+  farm_ranch_ui.species_resolver:
+    class: Drupal\farm_ranch_ui\Service\SpeciesResolver
+    arguments: ['@entity_type.manager']
+  farm_ranch_ui.dashboard_data:
+    class: Drupal\farm_ranch_ui\Service\DashboardData
+    arguments: ['@entity_type.manager', '@farm_ranch_ui.herd_filter']
+  farm_ranch_ui.breeding_data:
+    class: Drupal\farm_ranch_ui\Service\BreedingData
+    arguments: ['@entity_type.manager', '@datetime.time', '@module_handler', '@config.factory', '@farm_ranch_ui.herd_filter']
+  farm_ranch_ui.weaning_manager:
+    class: Drupal\farm_ranch_ui\Service\WeaningManager
+    arguments: ['@entity_type.manager', '@datetime.time']
+  farm_ranch_ui.herd_filter:
+    class: Drupal\farm_ranch_ui\Service\HerdFilter
+    arguments: ['@module_handler', '@config.factory']
+  farm_ranch_ui.weight_data:
+    class: Drupal\farm_ranch_ui\Service\WeightData
+    arguments: ['@entity_type.manager', '@farm_ranch_ui.herd_filter']
+  farm_ranch_ui.economics:
+    class: Drupal\farm_ranch_ui\Service\RanchEconomics
+    arguments: ['@entity_type.manager', '@module_handler', '@datetime.time', '@farm_ranch_ui.weight_data', '@config.factory']

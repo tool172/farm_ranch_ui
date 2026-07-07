@@ -1,0 +1,10 @@
+{
+  "name": "farm/farm_ranch_ui",
+  "description": "Species-specific livestock dashboards for FarmOS 4.x",
+  "type": "drupal-module",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "drupal/farm": "^4.0",
+    "drupal/better_exposed_filters": "^7.0"
+  }
+}

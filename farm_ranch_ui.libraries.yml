@@ -1,0 +1,25 @@
+dashboard:
+  version: 1.x
+  css:
+    theme:
+      css/ranch-dashboard.css: {}
+  js:
+    js/ranch-filter.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+# Global toolbar tweaks (cow icon + hide the auto "Overview" submenu link).
+# Attached on every page via farm_ranch_ui_page_attachments().
+toolbar:
+  css:
+    theme:
+      css/ranch-toolbar.css: {}
+
+# farmOS-map behavior that labels each pasture with its head count on the
+# Fields & Pastures map.
+pasture_map:
+  js:
+    js/ranch-pasture-labels.js: {}
+  dependencies:
+    - farm_map/farmOS-map

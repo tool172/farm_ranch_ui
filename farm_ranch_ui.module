@@ -1,0 +1,303 @@
+<?php
+
+/**
+ * @file
+ * Farm Ranch UI module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * Loads the global toolbar CSS (cow icon for the Cattle Dashboard nav item and
+ * hiding Gin's auto "Overview" submenu link) on every page, since the toolbar
+ * is present site-wide.
+ */
+function farm_ranch_ui_page_attachments(array &$attachments) {
+  $attachments['#attached']['library'][] = 'farm_ranch_ui/toolbar';
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the views exposed form.
+ *
+ * Removes the top-level species terms (e.g. "Cattle") from the breed filter on
+ * the ranch animal list, so the dropdown lists only the breeds (child terms).
+ */
+function farm_ranch_ui_form_views_exposed_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, string $form_id): void {
+  $view = $form_state->get('view');
+  if (!$view || $view->id() !== 'ranch_animals') {
+    return;
+  }
+  $key = NULL;
+  foreach (['breed', 'animal_type_target_id', 'animal_type'] as $candidate) {
+    if (isset($form[$candidate]['#options'])) {
+      $key = $candidate;
+      break;
+    }
+  }
+  if ($key === NULL) {
+    return;
+  }
+  $top_level = [];
+  foreach (\Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['vid' => 'animal_type']) as $term) {
+    if ((int) $term->get('parent')->target_id === 0) {
+      $top_level[(int) $term->id()] = TRUE;
+    }
+  }
+  foreach (array_keys($form[$key]['#options']) as $tid) {
+    if (is_numeric($tid) && isset($top_level[(int) $tid])) {
+      unset($form[$key]['#options'][$tid]);
+    }
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the birth quick form.
+ *
+ * The Birth quick form does not honor the `asset` query parameter (unlike log
+ * add forms and the Breeding quick form). When the breeding page's "Birth log"
+ * action links here with ?asset={id}, prefill the birth mother with that animal
+ * so the rancher does not have to re-select it.
+ */
+function farm_ranch_ui_form_quick_form_birth_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, string $form_id): void {
+  // Only act on a fresh form (not an AJAX rebuild or submit).
+  if ($form_state->isSubmitted() || $form_state->getUserInput()) {
+    return;
+  }
+  if (empty($form['lineage']['birth_mother']) || !isset($form['lineage']['birth_mother']['#type'])) {
+    return;
+  }
+  $query = \Drupal::request()->query;
+  if (!$query->has('asset')) {
+    return;
+  }
+  // ?asset may be a single value or an array; take the first valid animal.
+  $asset_ids = (array) $query->all()['asset'];
+  $asset_id = (int) reset($asset_ids);
+  $asset = $asset_id ? \Drupal::entityTypeManager()->getStorage('asset')->load($asset_id) : NULL;
+  if ($asset && $asset->bundle() === 'animal' && $asset->access('view')) {
+    $form['lineage']['birth_mother']['#default_value'] = $asset;
+  }
+}
+
+/**
+ * Implements hook_views_data().
+ *
+ * Exposes a computed "Life stage (species)" field that renders an animal's
+ * animal_stage value with species-specific wording (Calf/Heifer/Cow/Bull/Steer
+ * for cattle). See \Drupal\farm_ranch_ui\Plugin\views\field\LifeStage.
+ */
+function farm_ranch_ui_views_data() {
+  return [
+    'asset_field_data' => [
+      'ranch_life_stage' => [
+        'title' => t('Life stage (species)'),
+        'help' => t('The animal life stage shown with species-specific wording, derived from the animal_stage field.'),
+        'field' => [
+          'id' => 'ranch_life_stage',
+        ],
+      ],
+      'ranch_breeding_ready' => [
+        'title' => t('Breeding ready tag'),
+        'help' => t('An orange "Breeding ready" tag for heifers old enough to breed.'),
+        'field' => [
+          'id' => 'ranch_breeding_ready',
+        ],
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme().
+ */
+function farm_ranch_ui_theme() {
+  return [
+    'ranch_dashboard' => [
+      'variables' => [
+        'species' => [],
+        'cards' => [],
+        'composition' => [],
+        'fields' => [],
+        'panels' => [],
+        'breeding_summary' => NULL,
+        'economics' => NULL,
+        'animals_view' => NULL,
+        'quick_links' => [],
+      ],
+      'template' => 'ranch-dashboard',
+    ],
+    'ranch_fields' => [
+      'variables' => [
+        'species' => [],
+        'map' => NULL,
+        'in_use' => [],
+        'not_in_use' => [],
+        'head_labels' => [],
+        'unassigned' => 0,
+      ],
+      'template' => 'ranch-fields',
+    ],
+    'ranch_breeding' => [
+      'variables' => [
+        'species' => [],
+        'boxes' => [],
+        'active' => '',
+        'active_title' => '',
+        'wean_all_url' => NULL,
+        'rows' => [],
+      ],
+      'template' => 'ranch-breeding',
+    ],
+    'ranch_weight' => [
+      'variables' => [
+        'species' => [],
+        'summary' => [],
+        'rows' => [],
+        'show_running' => FALSE,
+        'show_pricing' => FALSE,
+      ],
+      'template' => 'ranch-weight',
+    ],
+  ];
+}
+
+// ======================================================================== //
+// DYNAMIC SPECIES DASHBOARD MENUS                                           //
+// ======================================================================== //
+
+/**
+ * Implements hook_menu_links_discovered_alter().
+ *
+ * Generates a "{Species} Dashboard" submenu (Dashboard · Fields & Pastures ·
+ * Breeding · Weight & Growth) for every animal_type species that currently has
+ * at least one active (on-farm) animal. Species with no live animals get no
+ * menu, so e.g. the Cattle menu disappears once there are no cattle.
+ *
+ * The cattle parent keeps the historical plugin id `farm_ranch_ui.cattle_dashboard`
+ * so cross-module links that parent to it (grazing "Grazing Plan") still resolve.
+ */
+function farm_ranch_ui_menu_links_discovered_alter(array &$links): void {
+  $species = _farm_ranch_ui_species_with_animals();
+  // Stable, alphabetical ordering (Cattle before Goats before Pigs, …).
+  uasort($species, fn(array $a, array $b): int => strcmp($a['name'], $b['name']));
+
+  $children = [
+    'dashboard' => ['title' => t('Dashboard'), 'route' => 'farm_ranch_ui.dashboard', 'weight' => 0],
+    'fields' => ['title' => t('Fields & Pastures'), 'route' => 'farm_ranch_ui.fields', 'weight' => 10],
+    'breeding' => ['title' => t('Breeding'), 'route' => 'farm_ranch_ui.breeding', 'weight' => 15],
+    'weight' => ['title' => t('Weight & Growth'), 'route' => 'farm_ranch_ui.weight', 'weight' => 18],
+  ];
+
+  $weight = 40;
+  foreach ($species as $info) {
+    $slug = $info['slug'];
+    // Historical id for cattle keeps the grazing submenu link working.
+    $parent_id = $slug === 'cattle'
+      ? 'farm_ranch_ui.cattle_dashboard'
+      : 'farm_ranch_ui.species_dashboard.' . $slug;
+
+    $links[$parent_id] = [
+      'title' => t('@name Dashboard', ['@name' => $info['name']]),
+      'route_name' => '<nolink>',
+      'parent' => 'farm.base',
+      'menu_name' => 'admin',
+      'weight' => $weight,
+      'provider' => 'farm_ranch_ui',
+    ];
+    foreach ($children as $key => $child) {
+      $links[$parent_id . '.' . $key] = [
+        'title' => $child['title'],
+        'route_name' => $child['route'],
+        'route_parameters' => ['animal_type' => $slug],
+        'parent' => $parent_id,
+        'menu_name' => 'admin',
+        'weight' => $child['weight'],
+        'provider' => 'farm_ranch_ui',
+      ];
+    }
+    $weight++;
+  }
+}
+
+/**
+ * Implements hook_asset_insert().
+ */
+function farm_ranch_ui_asset_insert(\Drupal\Core\Entity\EntityInterface $asset): void {
+  _farm_ranch_ui_sync_species_menu($asset);
+}
+
+/**
+ * Implements hook_asset_update().
+ */
+function farm_ranch_ui_asset_update(\Drupal\Core\Entity\EntityInterface $asset): void {
+  _farm_ranch_ui_sync_species_menu($asset);
+}
+
+/**
+ * Implements hook_asset_delete().
+ */
+function farm_ranch_ui_asset_delete(\Drupal\Core\Entity\EntityInterface $asset): void {
+  _farm_ranch_ui_sync_species_menu($asset);
+}
+
+/**
+ * Rebuilds the menu links only when the set of species-with-animals changes.
+ *
+ * Cheap change-detection via a stored signature, so bulk imports don't trigger
+ * a rebuild per animal — only the first animal of a new species (or the last of
+ * a departing one) actually rebuilds.
+ */
+function _farm_ranch_ui_sync_species_menu(\Drupal\Core\Entity\EntityInterface $asset): void {
+  if ($asset->getEntityTypeId() !== 'asset' || $asset->bundle() !== 'animal') {
+    return;
+  }
+  $signature = implode(',', array_keys(_farm_ranch_ui_species_with_animals()));
+  $state = \Drupal::state();
+  if ($state->get('farm_ranch_ui.species_signature') !== $signature) {
+    $state->set('farm_ranch_ui.species_signature', $signature);
+    \Drupal::service('plugin.manager.menu.link')->rebuild();
+  }
+}
+
+/**
+ * Returns the animal_type species that currently have ≥1 active on-farm animal.
+ *
+ * Keyed by species term id, sorted by id, each value ['name' => …, 'slug' => …].
+ * accessCheck is FALSE because menu (re)builds run in contexts without a user
+ * (cron, CLI) where an access-checked query would return nothing and wrongly
+ * drop every menu.
+ */
+function _farm_ranch_ui_species_with_animals(): array {
+  $etm = \Drupal::entityTypeManager();
+  $term_storage = $etm->getStorage('taxonomy_term');
+  $asset_storage = $etm->getStorage('asset');
+  /** @var \Drupal\farm_ranch_ui\Service\HerdFilter $herd_filter */
+  $herd_filter = \Drupal::service('farm_ranch_ui.herd_filter');
+
+  $species = [];
+  foreach ($term_storage->loadByProperties(['vid' => 'animal_type']) as $term) {
+    // Top-level (species) terms only.
+    if (!empty($term_storage->loadParents($term->id()))) {
+      continue;
+    }
+    $tid = (int) $term->id();
+    $type_tids = array_merge([$tid], array_map('intval', array_keys($term_storage->loadChildren($tid))));
+
+    $query = $asset_storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('type', 'animal')
+      ->condition('archived', 0)
+      ->condition('animal_type', $type_tids, 'IN');
+    $herd_filter->applyOnFarm($query);
+
+    if ($query->count()->execute() > 0) {
+      $name = (string) $term->label();
+      $slug = str_replace(' ', '-', preg_replace('/\s+/', ' ', strtolower(trim($name))));
+      $species[$tid] = ['name' => $name, 'slug' => $slug];
+    }
+  }
+  ksort($species);
+  return $species;
+}

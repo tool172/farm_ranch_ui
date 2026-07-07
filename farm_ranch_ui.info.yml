@@ -1,0 +1,19 @@
+# Environment notes (reality vs. the spec docs, which assume a different setup):
+#   - Spec says Drupal ^10; this site runs Drupal 11 -> core_version_requirement
+#     is widened to "^10 || ^11" so the module installs here.
+#   - Spec says the module lives in modules/custom/; here it lives in
+#     modules/contrib/farm_ranch_ui. No code depends on the path, but commands
+#     in the docs (/var/www/farmos, vendor/bin/drush) map to this container as
+#     `docker exec farmosdev-www-1 /opt/drupal/vendor/bin/drush`.
+name: Farm Ranch UI
+type: module
+description: 'Species-specific livestock dashboards rendered natively inside FarmOS.'
+package: FarmOS
+core_version_requirement: ^10 || ^11
+dependencies:
+  - farm:farm_animal
+  - farm:farm_land
+  - farm:farm_log
+  - drupal:views
+  - drupal:taxonomy
+  - better_exposed_filters:better_exposed_filters

@@ -1,0 +1,86 @@
+{#
+/**
+ * @file
+ * Fields & Pastures page: farmOS map of pasture geometries, then a table of
+ * pastures in use (with head count + acreage), then a table of pastures not in
+ * use (with acreage).
+ *
+ * Available variables:
+ * - species: Species context from SpeciesResolver.
+ * - map: A farm_map render element (or NULL if no geometries).
+ * - in_use / not_in_use: Lists of pastures (id, name, land_type, count, acres).
+ * - unassigned: Count of this species' animals with no current location.
+ */
+#}
+<div class="ranch-dashboard ranch-fields-page">
+
+  {% if map %}
+    <div class="rd-map">{{ map }}</div>
+  {% endif %}
+
+  <div class="rd-panel">
+    <div class="rd-panel-title">{{ 'Pastures & fields in use'|t }}</div>
+    {% if in_use %}
+      <table class="rd-fields-table">
+        <thead>
+          <tr>
+            <th>{{ 'Pasture'|t }}</th>
+            <th>{{ 'Type'|t }}</th>
+            <th>{{ 'Animals'|t }}</th>
+            <th>{{ head_labels.bulls }}</th>
+            <th>{{ head_labels.cows }}</th>
+            <th>{{ head_labels.calves }}</th>
+            <th>{{ 'Acreage'|t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in in_use %}
+            <tr>
+              <td><a href="{{ path('entity.asset.edit_form', {'asset': p.id}) }}">{{ p.name }}</a></td>
+              <td>{{ p.land_type|capitalize }}</td>
+              <td>{{ p.count }}</td>
+              <td>{{ p.bulls }}</td>
+              <td>{{ p.cows }}</td>
+              <td>{{ p.calves }}</td>
+              <td>{% if p.acres %}{{ p.acres }} {{ 'ac'|t }}{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="rd-empty">{{ 'No pastures currently in use.'|t }}</p>
+    {% endif %}
+    {% if unassigned %}
+      <p class="rd-note">
+        {% trans %}{{ unassigned }} animal has no current location.{% plural unassigned %}{{ unassigned }} animals have no current location.{% endtrans %}
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="rd-panel">
+    <div class="rd-panel-title">{{ 'Pastures & fields not in use'|t }}</div>
+    {% if not_in_use %}
+      <table class="rd-fields-table">
+        <thead>
+          <tr>
+            <th>{{ 'Pasture'|t }}</th>
+            <th>{{ 'Type'|t }}</th>
+            <th>{{ 'Acreage'|t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in not_in_use %}
+            <tr>
+              <td><a href="{{ path('entity.asset.edit_form', {'asset': p.id}) }}">{{ p.name }}</a></td>
+              <td>{{ p.land_type|capitalize }}</td>
+              <td>{% if p.acres %}{{ p.acres }} {{ 'ac'|t }}{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="rd-empty">{{ 'All pastures are in use.'|t }}</p>
+    {% endif %}
+  </div>
+
+</div>
