@@ -28,6 +28,19 @@
               {{ card.sub }}
             </div>
           {% endif %}
+          {% if card.list %}
+            <ul class="rd-card-list">
+              {% for item in card.list %}
+                <li class="{{ item.overdue ? 'rd-card-list--overdue' : '' }}">
+                  <a href="{{ item.url }}">{{ item.label }}</a>
+                  <span class="rd-card-list-when">{{ item.when }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+            {% if card.more %}
+              <a class="rd-card-more" href="{{ card.more_url }}">{{ '+@n more →'|t({'@n': card.more}) }}</a>
+            {% endif %}
+          {% endif %}
         {% if card.url %}</a>{% else %}</div>{% endif %}
 
         {# Herd composition box sits immediately right of the first card (Total head). #}

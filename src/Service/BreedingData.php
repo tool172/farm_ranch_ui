@@ -69,6 +69,12 @@ class BreedingData {
    */
   protected const CALVING_WINDOW_DAYS = 21;
 
+  /**
+   * Default and allowed look-ahead windows for the Expected calvings card.
+   */
+  public const CALVING_HORIZON_DEFAULT = 30;
+  public const CALVING_HORIZON_OPTIONS = [21, 30, 45, 60];
+
   public function __construct(
     protected EntityTypeManagerInterface $entityTypeManager,
     protected TimeInterface $time,
@@ -188,6 +194,103 @@ class BreedingData {
     $boxes['calving'] = $this->box($this->damIds($log_storage, $calving_logs, $animal_ids));
 
     return $boxes;
+  }
+
+  /**
+   * Expected calvings: pre-birth dams that carry a projected due date.
+   *
+   * Same source as the Calving workflow box, but forward-looking (no 21-day
+   * window) and carrying each dam's due date so the caller can show the ear tag
+   * and days-until-due. One row per dam, soonest due first; negative days means
+   * the projected date has passed with no birth recorded yet (overdue).
+   *
+   * @param array $type_tids
+   *   Animal type term ids (species + child breeds).
+   * @param int|null $horizon_days
+   *   Only include dams due within this many days (overdue dams are always
+   *   included). NULL uses the configured look-ahead window.
+   *
+   * @return array<int, array{id:int,tag:?string,name:string,label:string,url:string,due:int,days:int}>
+   */
+  public function expectedCalvings(array $type_tids, ?int $horizon_days = NULL): array {
+    if (empty($type_tids) || !$this->moduleHandler->moduleExists('farm_breeding')) {
+      return [];
+    }
+    $horizon_days ??= $this->getCalvingHorizonDays();
+    $now = $this->time->getRequestTime();
+    $asset_storage = $this->entityTypeManager->getStorage('asset');
+    $log_storage = $this->entityTypeManager->getStorage('log');
+
+    $animal_query = $asset_storage->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('type', 'animal')
+      ->condition('archived', 0)
+      ->condition('animal_type', $type_tids, 'IN');
+    $this->herdFilter->applyOnFarm($animal_query);
+    $animal_ids = array_map('intval', array_values($animal_query->execute()));
+    if (empty($animal_ids)) {
+      return [];
+    }
+    $allowed = array_flip($animal_ids);
+
+    $log_ids = $log_storage->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('type', 'breeding')
+      ->condition('breeding_lifecycle_status', self::PRE_BIRTH, 'IN')
+      ->exists('breeding_due_date')
+      ->condition('breeding_due_date', $now + $horizon_days * 86400, '<=')
+      ->condition('asset', $animal_ids, 'IN')
+      ->sort('breeding_due_date', 'ASC')
+      ->execute();
+    if (empty($log_ids)) {
+      return [];
+    }
+
+    $rows = [];
+    foreach ($log_storage->loadMultiple($log_ids) as $log) {
+      $due = (int) $log->get('breeding_due_date')->value;
+      foreach ($log->get('asset')->referencedEntities() as $asset) {
+        $aid = (int) $asset->id();
+        // One row per dam; logs are sorted soonest-first, so keep the earliest.
+        if ($asset->bundle() !== 'animal' || !isset($allowed[$aid]) || isset($rows[$aid])) {
+          continue;
+        }
+        $tag = $this->earTag($asset);
+        $name = (string) $asset->label();
+        $rows[$aid] = [
+          'id' => $aid,
+          'tag' => $tag,
+          'name' => $name,
+          'label' => $tag ?? $name,
+          'url' => $asset->toUrl()->toString(),
+          'due' => $due,
+          'days' => (int) ceil(($due - $now) / 86400),
+        ];
+      }
+    }
+    return array_values($rows);
+  }
+
+  /**
+   * The configured Expected calvings look-ahead window (days).
+   *
+   * Falls back to the default when unset or not one of the allowed options.
+   */
+  public function getCalvingHorizonDays(): int {
+    $value = (int) ($this->configFactory->get('farm_ranch_ui.settings')->get('calving_horizon_days') ?? 0);
+    return in_array($value, self::CALVING_HORIZON_OPTIONS, TRUE) ? $value : self::CALVING_HORIZON_DEFAULT;
+  }
+
+  /**
+   * The animal's primary ear-tag id, or NULL.
+   */
+  protected function earTag($asset): ?string {
+    if ($asset->hasField('id_tag') && !$asset->get('id_tag')->isEmpty()) {
+      $item = $asset->get('id_tag')->first();
+      $id = $item ? trim((string) $item->id) : '';
+      return $id !== '' ? $id : NULL;
+    }
+    return NULL;
   }
 
   /**

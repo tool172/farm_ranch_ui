@@ -78,6 +78,32 @@ class DashboardController extends ControllerBase {
     // composition so it is visible on the home dashboard.
     $composition['ready_to_breed'] = $breeding_boxes['ready_to_breed']['count'] ?? 0;
 
+    // Fill the "Expected calvings" card with the actual dams and their days
+    // until due (from breeding logs); leave the "—" placeholder when
+    // farm_breeding is off. Lists the soonest few, with a link for the rest.
+    if ($breeding_boxes) {
+      $calvings = $this->breedingData->expectedCalvings($context['type_tids']);
+      $shown = 5;
+      $breeding_url = Url::fromRoute('farm_ranch_ui.breeding', ['animal_type' => $animal_type])->toString();
+      foreach ($cards as &$card) {
+        if ($card['id'] !== 'expected_births') {
+          continue;
+        }
+        $card['value'] = count($calvings);
+        $card['list'] = array_map(fn(array $c): array => [
+          'label' => $c['label'],
+          'url' => $c['url'],
+          'when' => $this->dueLabel($c['days']),
+          'overdue' => $c['days'] < 0,
+        ], array_slice($calvings, 0, $shown));
+        $card['more'] = max(0, count($calvings) - $shown);
+        $card['more_url'] = $breeding_url;
+        $card['sub'] = $calvings ? NULL : $this->t('None upcoming');
+        break;
+      }
+      unset($card);
+    }
+
     // Average daily gain card, derived from recent weight quantities. Shows "—"
     // when no weights are logged (per spec) rather than a fabricated number.
     $weight_summary = $this->weightData->getHerdSummary($context['type_tids']);
@@ -518,6 +544,19 @@ class DashboardController extends ControllerBase {
       return (string) $this->t('@n mo', ['@n' => (int) round($days / 30.4)]);
     }
     return (string) $this->t('@n yr', ['@n' => round($days / 365, 1)]);
+  }
+
+  /**
+   * Human-readable "days until due" label (handles today and overdue).
+   */
+  protected function dueLabel(int $days): string {
+    if ($days < 0) {
+      return (string) $this->formatPlural(-$days, '1 day overdue', '@count days overdue');
+    }
+    if ($days === 0) {
+      return (string) $this->t('due today');
+    }
+    return (string) $this->formatPlural($days, 'in 1 day', 'in @count days');
   }
 
   /**

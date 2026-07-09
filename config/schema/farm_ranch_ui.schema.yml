@@ -17,3 +17,6 @@ farm_ranch_ui.settings:
     show_market_pricing:
       type: boolean
       label: 'Show market pricing (projected value/margin) on the cattle dashboard'
+    calving_horizon_days:
+      type: integer
+      label: 'Expected calvings look-ahead window (days)'

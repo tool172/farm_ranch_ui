@@ -82,6 +82,44 @@
   color: var(--rd-muted);
 }
 
+.ranch-dashboard .rd-card-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranch-dashboard .rd-card-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ranch-dashboard .rd-card-list li a {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ranch-dashboard .rd-card-list-when {
+  color: var(--rd-muted);
+  white-space: nowrap;
+}
+
+.ranch-dashboard .rd-card-list--overdue .rd-card-list-when {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+.ranch-dashboard .rd-card-more {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .ranch-dashboard .rd-dot {
   display: inline-block;
   width: 6px;

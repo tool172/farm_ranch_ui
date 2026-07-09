@@ -53,6 +53,44 @@ function farm_ranch_ui_form_views_exposed_form_alter(array &$form, \Drupal\Core\
 }
 
 /**
+ * Implements hook_form_FORM_ID_alter() for the breeding settings form.
+ *
+ * Adds the "Expected calvings" look-ahead window to /farm/settings/breeding.
+ * The value drives the Expected calvings card on the species dashboards; it is
+ * owned and stored by farm_ranch_ui (in farm_ranch_ui.settings), so farm_breeding
+ * is not modified — we just surface the control on its settings page.
+ */
+function farm_ranch_ui_form_farm_breeding_settings_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, string $form_id): void {
+  $current = \Drupal::service('farm_ranch_ui.breeding_data')->getCalvingHorizonDays();
+  $options = [];
+  foreach (\Drupal\farm_ranch_ui\Service\BreedingData::CALVING_HORIZON_OPTIONS as $days) {
+    $options[$days] = \Drupal::translation()->formatPlural($days, '@count day', '@count days');
+  }
+
+  $form['calving_horizon_days'] = [
+    '#type' => 'select',
+    '#title' => t('Expected calvings look-ahead'),
+    '#description' => t('How far ahead the "Expected calvings" card on the species dashboards looks. Dams due within this window are listed (overdue dams always appear).'),
+    '#options' => $options,
+    '#default_value' => $current,
+    '#weight' => -20,
+  ];
+
+  // Run the config form's own submit first, then persist our value.
+  $form['actions']['submit']['#submit'][] = '::submitForm';
+  $form['actions']['submit']['#submit'][] = 'farm_ranch_ui_breeding_settings_submit';
+}
+
+/**
+ * Submit callback: persists the Expected calvings window to ranch settings.
+ */
+function farm_ranch_ui_breeding_settings_submit(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
+  \Drupal::configFactory()->getEditable('farm_ranch_ui.settings')
+    ->set('calving_horizon_days', (int) $form_state->getValue('calving_horizon_days'))
+    ->save();
+}
+
+/**
  * Implements hook_form_FORM_ID_alter() for the birth quick form.
  *
  * The Birth quick form does not honor the `asset` query parameter (unlike log
