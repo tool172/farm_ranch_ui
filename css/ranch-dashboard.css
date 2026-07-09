@@ -374,6 +374,14 @@
 
 .ranch-dashboard .rb-box.is-active .rb-box-title { color: var(--rd-brand-dark); }
 
+.ranch-dashboard .rb-box-sub {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--rd-muted);
+  opacity: 0.8;
+}
+
 .ranch-dashboard .rb-arrow {
   align-self: center;
   color: var(--rd-muted);

@@ -104,6 +104,35 @@ class DashboardController extends ControllerBase {
       unset($card);
     }
 
+    // Health alerts card: when farm_health is enabled, surface the species'
+    // actionable health signals — animals under withdrawal (do-not-ship) and
+    // boosters due — linking to the Health page. Falls back to the pending
+    // medical/observation count that DashboardData already put on the card.
+    if ($this->moduleHandler()->moduleExists('farm_health')) {
+      $summary = \Drupal::service('farm_health.health_data')->summary($context['type_tids']);
+      $withdrawal = (int) ($summary['under_withdrawal'] ?? 0);
+      $boosters = (int) ($summary['boosters_due'] ?? 0);
+      $parts = [];
+      if ($withdrawal) {
+        $parts[] = $this->formatPlural($withdrawal, '1 under withdrawal', '@count under withdrawal');
+      }
+      if ($boosters) {
+        $parts[] = $this->formatPlural($boosters, '1 booster due', '@count boosters due');
+      }
+      foreach ($cards as &$card) {
+        if ($card['id'] !== 'health_alerts') {
+          continue;
+        }
+        $card['value'] = $withdrawal + $boosters;
+        $card['sub'] = $parts ? implode(' · ', array_map('strval', $parts)) : $this->t('All clear');
+        // Boosters need action (red); a withdrawal hold is informational (amber).
+        $card['dot'] = $boosters > 0 ? 'red' : ($withdrawal > 0 ? 'amber' : 'green');
+        $card['url'] = Url::fromRoute('farm_health.species_overview', ['animal_type' => $animal_type])->toString();
+        break;
+      }
+      unset($card);
+    }
+
     // Average daily gain card, derived from recent weight quantities. Shows "—"
     // when no weights are logged (per spec) rather than a fabricated number.
     $weight_summary = $this->weightData->getHerdSummary($context['type_tids']);
@@ -340,6 +369,8 @@ class DashboardController extends ControllerBase {
     }
 
     // Build the box chips in display order.
+    // The breeding-age threshold that gates Ready to Breed, shown on that box.
+    $ready_age = $this->breedingAgeLabel($species_key);
     $boxes = [];
     foreach ($order as $id) {
       $boxes[] = [
@@ -348,6 +379,7 @@ class DashboardController extends ControllerBase {
         'count' => $data[$id]['count'] ?? 0,
         'active' => $id === $active,
         'url' => Url::fromRoute('farm_ranch_ui.breeding', ['animal_type' => $animal_type], ['query' => ['box' => $id]])->toString(),
+        'subtitle' => $id === 'ready_to_breed' ? $ready_age : NULL,
       ];
     }
 
@@ -557,6 +589,17 @@ class DashboardController extends ControllerBase {
       return (string) $this->t('due today');
     }
     return (string) $this->formatPlural($days, 'in 1 day', 'in @count days');
+  }
+
+  /**
+   * The breeding-age threshold as a rounded "N months" label.
+   *
+   * Reflects the per-species value configured on /farm/settings/ranch (cattle
+   * defaults to 420 days ≈ 14 months).
+   */
+  protected function breedingAgeLabel(string $species_key): string {
+    $months = (int) round($this->breedingData->getBreedingAgeDays($species_key) / 30.44);
+    return (string) $this->formatPlural($months, '@count month', '@count months');
   }
 
   /**

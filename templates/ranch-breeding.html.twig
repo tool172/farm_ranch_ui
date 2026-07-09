@@ -45,6 +45,7 @@
         <span class="rb-box-art">{{ art.stageArt(box.id) }}</span>
         <span class="rb-box-count">{{ box.count }}</span>
         <span class="rb-box-title">{{ box.title }}</span>
+        {% if box.subtitle %}<span class="rb-box-sub">{{ box.subtitle }}</span>{% endif %}
       </a>
       {% if not loop.last %}<span class="rb-arrow" aria-hidden="true">→</span>{% endif %}
     {% endfor %}
