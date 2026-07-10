@@ -109,25 +109,49 @@ class DashboardController extends ControllerBase {
     // boosters due — linking to the Health page. Falls back to the pending
     // medical/observation count that DashboardData already put on the card.
     if ($this->moduleHandler()->moduleExists('farm_health')) {
-      $summary = \Drupal::service('farm_health.health_data')->summary($context['type_tids']);
-      $withdrawal = (int) ($summary['under_withdrawal'] ?? 0);
-      $boosters = (int) ($summary['boosters_due'] ?? 0);
-      $parts = [];
-      if ($withdrawal) {
-        $parts[] = $this->formatPlural($withdrawal, '1 under withdrawal', '@count under withdrawal');
+      $health = \Drupal::service('farm_health.health_data');
+      $withdrawal_rows = $health->withdrawalBoard($context['type_tids']);
+      $booster_rows = $health->boosterAnimals($context['type_tids']);
+      $health_url = Url::fromRoute('farm_health.species_overview', ['animal_type' => $animal_type])->toString();
+      $cap = 6;
+
+      // Two labelled groups of animal links: withdrawal (with days left) and
+      // boosters due, each capped with a "+N more" link to the Health page.
+      $groups = [];
+      if ($withdrawal_rows) {
+        $groups[] = [
+          'label' => $this->t('Under withdrawal'),
+          'items' => array_map(fn(array $r): array => [
+            'label' => $r['tag'] ?: $r['animal'],
+            'url' => $r['animal_url'],
+            'when' => $this->formatPlural($r['days_left'], '1 day', '@count days'),
+          ], array_slice($withdrawal_rows, 0, $cap)),
+          'more' => max(0, count($withdrawal_rows) - $cap),
+          'more_url' => $health_url,
+        ];
       }
-      if ($boosters) {
-        $parts[] = $this->formatPlural($boosters, '1 booster due', '@count boosters due');
+      if ($booster_rows) {
+        $groups[] = [
+          'label' => $this->t('Boosters due'),
+          'items' => array_map(fn(array $r): array => [
+            'label' => $r['tag'] ?: $r['label'],
+            'url' => $r['url'],
+            'when' => NULL,
+          ], array_slice($booster_rows, 0, $cap)),
+          'more' => max(0, count($booster_rows) - $cap),
+          'more_url' => $health_url,
+        ];
       }
+
       foreach ($cards as &$card) {
         if ($card['id'] !== 'health_alerts') {
           continue;
         }
-        $card['value'] = $withdrawal + $boosters;
-        $card['sub'] = $parts ? implode(' · ', array_map('strval', $parts)) : $this->t('All clear');
+        $card['value'] = count($withdrawal_rows) + count($booster_rows);
         // Boosters need action (red); a withdrawal hold is informational (amber).
-        $card['dot'] = $boosters > 0 ? 'red' : ($withdrawal > 0 ? 'amber' : 'green');
-        $card['url'] = Url::fromRoute('farm_health.species_overview', ['animal_type' => $animal_type])->toString();
+        $card['dot'] = $booster_rows ? 'red' : ($withdrawal_rows ? 'amber' : 'green');
+        $card['groups'] = $groups;
+        $card['sub'] = $groups ? NULL : $this->t('All clear');
         break;
       }
       unset($card);

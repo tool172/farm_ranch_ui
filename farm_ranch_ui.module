@@ -19,6 +19,17 @@ function farm_ranch_ui_page_attachments(array &$attachments) {
 }
 
 /**
+ * Implements hook_farm_dashboard_panes_alter().
+ *
+ * Removes farm_heat's "Reproductive activity this week" pane from the main
+ * farmOS dashboard — reproductive/breeding activity is surfaced on the ranch
+ * Breeding pages instead. farm_heat is otherwise left intact.
+ */
+function farm_ranch_ui_farm_dashboard_panes_alter(array &$panes): void {
+  unset($panes['farm_heat_reproductive_activity']);
+}
+
+/**
  * Implements hook_form_FORM_ID_alter() for the views exposed form.
  *
  * Removes the top-level species terms (e.g. "Cattle") from the breed filter on
@@ -36,20 +47,61 @@ function farm_ranch_ui_form_views_exposed_form_alter(array &$form, \Drupal\Core\
       break;
     }
   }
-  if ($key === NULL) {
-    return;
-  }
-  $top_level = [];
-  foreach (\Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['vid' => 'animal_type']) as $term) {
-    if ((int) $term->get('parent')->target_id === 0) {
-      $top_level[(int) $term->id()] = TRUE;
+  if ($key !== NULL) {
+    $top_level = [];
+    foreach (\Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['vid' => 'animal_type']) as $term) {
+      if ((int) $term->get('parent')->target_id === 0) {
+        $top_level[(int) $term->id()] = TRUE;
+      }
+    }
+    foreach (array_keys($form[$key]['#options']) as $tid) {
+      if (is_numeric($tid) && isset($top_level[(int) $tid])) {
+        unset($form[$key]['#options'][$tid]);
+      }
     }
   }
-  foreach (array_keys($form[$key]['#options']) as $tid) {
-    if (is_numeric($tid) && isset($top_level[(int) $tid])) {
-      unset($form[$key]['#options'][$tid]);
+
+  // Rewrite the Stage filter options to short, species-specific terms (cattle:
+  // Cow / Bull / Steer / Heifer / Calf), adapting per species dashboard.
+  if (isset($form['animal_stage']['#options'])) {
+    $labels = _farm_ranch_ui_species_labels_for_view($view);
+    if ($labels) {
+      /** @var \Drupal\farm_ranch_ui\Service\SpeciesResolver $resolver */
+      $resolver = \Drupal::service('farm_ranch_ui.species_resolver');
+      foreach (array_keys($form['animal_stage']['#options']) as $stage) {
+        $short = $resolver->lifeStageLabel((string) $stage, $labels);
+        if ($short !== '') {
+          $form['animal_stage']['#options'][$stage] = ucfirst($short);
+        }
+      }
     }
   }
+}
+
+/**
+ * Resolves the species label row for an embedded ranch_animals view.
+ *
+ * Reads the view's contextual argument (the "+"-joined species + breed term
+ * ids), finds the top-level species term, and returns its SpeciesResolver label
+ * row. Works on both initial render and AJAX (the argument is always present).
+ */
+function _farm_ranch_ui_species_labels_for_view($view): array {
+  $arg = $view->args[0] ?? '';
+  if ($arg === '') {
+    return [];
+  }
+  $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  foreach (explode('+', (string) $arg) as $tid) {
+    if (!is_numeric($tid)) {
+      continue;
+    }
+    $term = $term_storage->load($tid);
+    if ($term && (int) $term->get('parent')->target_id === 0) {
+      $context = \Drupal::service('farm_ranch_ui.species_resolver')->resolve((string) $tid);
+      return $context['labels'] ?? [];
+    }
+  }
+  return [];
 }
 
 /**

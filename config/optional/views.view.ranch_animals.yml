@@ -120,6 +120,8 @@ display:
             filter:
               sex_value:
                 plugin_id: default
+              animal_stage_value:
+                plugin_id: default
               animal_type_target_id:
                 plugin_id: default
               name:
@@ -194,6 +196,20 @@ display:
             operator_id: sex_op
             label: Sex
             identifier: sex
+            multiple: true
+        animal_stage_value:
+          id: animal_stage_value
+          table: asset__animal_stage
+          field: animal_stage_value
+          entity_type: asset
+          entity_field: animal_stage
+          plugin_id: list_field
+          operator: or
+          exposed: true
+          expose:
+            operator_id: animal_stage_op
+            label: Stage
+            identifier: animal_stage
             multiple: true
         animal_type_target_id:
           id: animal_type_target_id

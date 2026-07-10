@@ -41,6 +41,24 @@
               <a class="rd-card-more" href="{{ card.more_url }}">{{ '+@n more →'|t({'@n': card.more}) }}</a>
             {% endif %}
           {% endif %}
+          {% if card.groups %}
+            {% for group in card.groups %}
+              <div class="rd-card-group">
+                <div class="rd-card-group-label">{{ group.label }}</div>
+                <ul class="rd-card-list">
+                  {% for item in group.items %}
+                    <li>
+                      <a href="{{ item.url }}">{{ item.label }}</a>
+                      {% if item.when %}<span class="rd-card-list-when">{{ item.when }}</span>{% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+                {% if group.more %}
+                  <a class="rd-card-more" href="{{ group.more_url }}">{{ '+@n more →'|t({'@n': group.more}) }}</a>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% endif %}
         {% if card.url %}</a>{% else %}</div>{% endif %}
 
         {# Herd composition box sits immediately right of the first card (Total head). #}
