@@ -545,3 +545,47 @@
 /* Herd economics tile. */
 .ranch-dashboard .rd-econ .rd-neg { color: var(--rd-red); }
 .ranch-dashboard .rd-econ-sub { display: block; margin-top: 8px; font-size: 11px; color: var(--rd-muted); }
+
+/* ---- Sales & Intake page ---- */
+.ranch-sales { max-width: 1000px; }
+.ranch-sales .rs-yearnav { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.ranch-sales .rs-year { font-size: 18px; font-weight: 700; }
+.ranch-sales .rs-yearlink { font-size: 13px; }
+
+.ranch-sales .rs-recon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--rd-border, #ddd);
+  border-radius: 10px;
+  background: #fafafa;
+}
+.ranch-sales .rs-item { display: flex; flex-direction: column; align-items: center; min-width: 62px; }
+.ranch-sales .rs-num { font-size: 22px; font-weight: 700; line-height: 1; }
+.ranch-sales .rs-lbl { font-size: 11px; color: var(--rd-muted, #666); text-transform: uppercase; letter-spacing: 0.02em; margin-top: 3px; }
+.ranch-sales .rs-op { font-size: 18px; color: #999; font-weight: 600; }
+.ranch-sales .rs-in .rs-num { color: #2f7d32; }
+.ranch-sales .rs-out .rs-num { color: #a12d2d; }
+.ranch-sales .rs-total { padding-left: 8px; border-left: 2px solid #ddd; }
+.ranch-sales .rs-total .rs-num { color: var(--rd-brand-dark, #1a1a1a); }
+
+.ranch-sales .rs-note { font-size: 12px; color: var(--rd-muted, #666); margin: 10px 2px 20px; }
+.ranch-sales .rs-note small { color: #999; }
+.ranch-sales .rs-unpriced-flag { color: #b45309; font-weight: 600; }
+
+.ranch-sales .rs-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .ranch-sales .rs-tables { grid-template-columns: 1fr; } }
+.ranch-sales .rs-panel { border: 1px solid var(--rd-border, #ddd); border-radius: 10px; padding: 14px 16px; background: #fff; }
+.ranch-sales .rs-panel h2 { font-size: 14px; margin: 0 0 10px; }
+.ranch-sales .rs-deaths { margin-top: 16px; }
+.ranch-sales .rs-table { width: 100%; border-collapse: collapse; }
+.ranch-sales .rs-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--rd-muted, #666); padding: 4px 6px; border-bottom: 1px solid #eee; }
+.ranch-sales .rs-table td { padding: 6px 6px; font-size: 13px; border-bottom: 1px solid #f0f0f0; }
+.ranch-sales .rs-amt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ranch-sales .rs-approx { color: #b45309; cursor: help; }
+.ranch-sales .rs-record { font-weight: 600; white-space: nowrap; }
+.ranch-sales .rs-empty { color: var(--rd-muted, #666); font-style: italic; font-size: 13px; }
+.ranch-sales .rs-neg { color: #a12d2d; }
+.ranch-dashboard .rb-summary-flag { font-size: 11px; font-weight: 600; color: #b45309; margin-left: 6px; }

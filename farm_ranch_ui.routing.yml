@@ -34,6 +34,15 @@ farm_ranch_ui.weight:
     _permission: 'access ranch ui'
     _custom_access: '\Drupal\farm_ranch_ui\Access\DashboardAccess::check'
 
+farm_ranch_ui.sales:
+  path: '/ranch/dashboard/{animal_type}/sales'
+  defaults:
+    _controller: '\Drupal\farm_ranch_ui\Controller\DashboardController::salesIntake'
+    _title_callback: '\Drupal\farm_ranch_ui\Controller\DashboardController::salesIntakeTitle'
+  requirements:
+    _permission: 'access ranch ui'
+    _custom_access: '\Drupal\farm_ranch_ui\Access\DashboardAccess::check'
+
 farm_ranch_ui.settings:
   path: '/farm/settings/ranch'
   defaults:

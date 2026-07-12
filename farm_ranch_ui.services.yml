@@ -20,3 +20,6 @@ services:
   farm_ranch_ui.economics:
     class: Drupal\farm_ranch_ui\Service\RanchEconomics
     arguments: ['@entity_type.manager', '@module_handler', '@datetime.time', '@farm_ranch_ui.weight_data', '@config.factory']
+  farm_ranch_ui.sales_intake_data:
+    class: Drupal\farm_ranch_ui\Service\SalesIntakeData
+    arguments: ['@entity_type.manager', '@datetime.time', '@module_handler', '@config.factory', '@farm_ranch_ui.herd_filter']

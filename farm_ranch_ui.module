@@ -212,6 +212,7 @@ function farm_ranch_ui_theme() {
         'fields' => [],
         'panels' => [],
         'breeding_summary' => NULL,
+        'sales_summary' => NULL,
         'economics' => NULL,
         'animals_view' => NULL,
         'quick_links' => [],
@@ -250,6 +251,22 @@ function farm_ranch_ui_theme() {
       ],
       'template' => 'ranch-weight',
     ],
+    'ranch_sales' => [
+      'variables' => [
+        'species' => [],
+        'labels' => [],
+        'year' => NULL,
+        'currency' => '',
+        'has_financial' => FALSE,
+        'summary' => [],
+        'sales' => [],
+        'intake' => [],
+        'deaths' => [],
+        'prev_url' => NULL,
+        'next_url' => NULL,
+      ],
+      'template' => 'ranch-sales',
+    ],
   ];
 }
 
@@ -278,6 +295,7 @@ function farm_ranch_ui_menu_links_discovered_alter(array &$links): void {
     'fields' => ['title' => t('Fields & Pastures'), 'route' => 'farm_ranch_ui.fields', 'weight' => 10],
     'breeding' => ['title' => t('Breeding'), 'route' => 'farm_ranch_ui.breeding', 'weight' => 15],
     'weight' => ['title' => t('Weight & Growth'), 'route' => 'farm_ranch_ui.weight', 'weight' => 18],
+    'sales' => ['title' => t('Sales & Intake'), 'route' => 'farm_ranch_ui.sales', 'weight' => 20],
   ];
 
   $weight = 40;

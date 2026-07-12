@@ -11,6 +11,7 @@ use Drupal\farm_ranch_ui\Service\BreedingData;
 use Drupal\farm_ranch_ui\Service\DashboardData;
 use Drupal\farm_ranch_ui\Service\HerdFilter;
 use Drupal\farm_ranch_ui\Service\RanchEconomics;
+use Drupal\farm_ranch_ui\Service\SalesIntakeData;
 use Drupal\farm_ranch_ui\Service\SpeciesResolver;
 use Drupal\farm_ranch_ui\Service\WeightData;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -31,6 +32,7 @@ class DashboardController extends ControllerBase {
     protected WeightData $weightData,
     protected HerdFilter $herdFilter,
     protected RanchEconomics $economics,
+    protected SalesIntakeData $salesIntakeData,
   ) {}
 
   /**
@@ -46,6 +48,7 @@ class DashboardController extends ControllerBase {
       $container->get('farm_ranch_ui.weight_data'),
       $container->get('farm_ranch_ui.herd_filter'),
       $container->get('farm_ranch_ui.economics'),
+      $container->get('farm_ranch_ui.sales_intake_data'),
     );
   }
 
@@ -208,6 +211,7 @@ class DashboardController extends ControllerBase {
       '#cards' => $cards,
       '#composition' => $composition,
       '#breeding_summary' => $this->breedingSummary($animal_type, $context, $breeding_boxes),
+      '#sales_summary' => $this->salesSummary($animal_type, $context),
       '#economics' => $economics,
       '#quick_links' => [],
       '#animals_view' => views_embed_view('ranch_animals', 'embed_1', $argument),
@@ -223,6 +227,27 @@ class DashboardController extends ControllerBase {
    *
    * @return array|null
    *   The summary, or NULL if farm_breeding is not enabled.
+   */
+  /**
+   * The Sales & Intake at-a-glance tile for the species dashboard home.
+   */
+  protected function salesSummary(string $animal_type, array $context): array {
+    $year = (int) date('Y', $this->time->getRequestTime());
+    $s = $this->salesIntakeData->summary($context['type_tids'], $year);
+    return [
+      'year' => $year,
+      'unpriced' => $s['unpriced'],
+      'boxes' => [
+        ['count' => $s['sold'], 'title' => $this->t('Sold')],
+        ['count' => $s['born'] + $s['purchased'], 'title' => $this->t('In')],
+        ['count' => ($s['net'] >= 0 ? '+' : '') . $s['net'], 'title' => $this->t('Net head')],
+      ],
+      'url' => Url::fromRoute('farm_ranch_ui.sales', ['animal_type' => $animal_type])->toString(),
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
    */
   protected function breedingSummary(string $animal_type, array $context, ?array $data = NULL): ?array {
     if (!$this->moduleHandler()->moduleExists('farm_breeding')) {
@@ -673,6 +698,74 @@ class DashboardController extends ControllerBase {
     $context = $this->speciesResolver->resolve($animal_type);
     $name = $context['name'] ?? ucfirst($animal_type);
     return (string) $this->t('@species weight & growth', ['@species' => $name]);
+  }
+
+  /**
+   * Builds the Sales & Intake page: herd-change reconciliation + sale/purchase
+   * tables bridged to farm_financial_mgmt for the dollars.
+   */
+  public function salesIntake(string $animal_type): array {
+    $context = $this->speciesResolver->resolve($animal_type);
+    if ($context === NULL || !empty($context['is_child'])) {
+      throw new NotFoundHttpException();
+    }
+    $tids = $context['type_tids'];
+    $request = $this->requestStack->getCurrentRequest();
+    $this_year = (int) date('Y', $this->time->getRequestTime());
+    $year = (int) ($request->query->get('year') ?: $this_year);
+
+    $summary = $this->salesIntakeData->summary($tids, $year);
+    $sales = $this->salesIntakeData->sales($tids, $year, TRUE);
+    $intake = $this->salesIntakeData->intake($tids, $year);
+    $deaths = $this->salesIntakeData->deaths($tids, $year);
+
+    // Bridge: a prefilled "record income/expense" link for each unpriced row.
+    $has_financial = $this->moduleHandler()->moduleExists('farm_financial_mgmt');
+    $currency = $has_financial ? ($this->config('farm_financial_mgmt.settings')->get('currency') ?: 'USD') : '';
+    $record = function (array $row, string $direction) use ($has_financial): ?string {
+      if ($row['priced'] || !$has_financial) {
+        return NULL;
+      }
+      return Url::fromRoute('entity.financial_transaction.add_form', [], [
+        'query' => ['ffm_asset' => $row['id'], 'ffm_direction' => $direction],
+      ])->toString();
+    };
+    foreach ($sales as &$s) {
+      $s['record_url'] = $record($s, 'income');
+    }
+    unset($s);
+    foreach ($intake as &$p) {
+      $p['record_url'] = $record($p, 'expense');
+    }
+    unset($p);
+
+    return [
+      '#theme' => 'ranch_sales',
+      '#attached' => ['library' => ['farm_ranch_ui/dashboard']],
+      '#species' => $context,
+      '#labels' => $context['labels'],
+      '#year' => $year,
+      '#currency' => $currency,
+      '#has_financial' => $has_financial,
+      '#summary' => $summary,
+      '#sales' => $sales,
+      '#intake' => $intake,
+      '#deaths' => $deaths,
+      '#prev_url' => Url::fromRoute('farm_ranch_ui.sales', ['animal_type' => $animal_type], ['query' => ['year' => $year - 1]])->toString(),
+      '#next_url' => $year < $this_year
+        ? Url::fromRoute('farm_ranch_ui.sales', ['animal_type' => $animal_type], ['query' => ['year' => $year + 1]])->toString()
+        : NULL,
+      '#cache' => ['max-age' => 0],
+    ];
+  }
+
+  /**
+   * Title callback for the Sales & Intake route.
+   */
+  public function salesIntakeTitle(string $animal_type): string {
+    $context = $this->speciesResolver->resolve($animal_type);
+    $name = $context['name'] ?? ucfirst($animal_type);
+    return (string) $this->t('@species sales & intake', ['@species' => $name]);
   }
 
 }

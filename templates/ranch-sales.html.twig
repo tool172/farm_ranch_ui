@@ -1,0 +1,103 @@
+{#
+/**
+ * @file
+ * Sales & Intake: herd-change reconciliation for the year + sale/purchase
+ * tables bridged to farm_financial_mgmt for the dollars.
+ *
+ * Available variables:
+ * - summary: opening, born, purchased, sold, died, closing, net, leased_in,
+ *   leased_out, unpriced.
+ * - sales / intake: rows { label, tag, url, date, priced, amount, approx,
+ *   record_url }.
+ * - deaths: rows { animal, date, cause }.
+ * - year, currency, has_financial, prev_url, next_url.
+ */
+#}
+<div class="ranch-sales">
+
+  <div class="rs-yearnav">
+    <a class="rs-yearlink" href="{{ prev_url }}">← {{ year - 1 }}</a>
+    <span class="rs-year">{{ year }}</span>
+    {% if next_url %}<a class="rs-yearlink" href="{{ next_url }}">{{ year + 1 }} →</a>{% endif %}
+  </div>
+
+  {# Herd-change reconciliation: opening + born + purchased − sold − died = closing. #}
+  <div class="rs-recon">
+    <div class="rs-item"><span class="rs-num">{{ summary.opening }}</span><span class="rs-lbl">{{ 'Opening'|t }}</span></div>
+    <span class="rs-op">+</span>
+    <div class="rs-item rs-in"><span class="rs-num">{{ summary.born }}</span><span class="rs-lbl">{{ 'Born'|t }}</span></div>
+    <span class="rs-op">+</span>
+    <div class="rs-item rs-in"><span class="rs-num">{{ summary.purchased }}</span><span class="rs-lbl">{{ 'Purchased'|t }}</span></div>
+    <span class="rs-op">−</span>
+    <div class="rs-item rs-out"><span class="rs-num">{{ summary.sold }}</span><span class="rs-lbl">{{ 'Sold'|t }}</span></div>
+    <span class="rs-op">−</span>
+    <div class="rs-item rs-out"><span class="rs-num">{{ summary.died }}</span><span class="rs-lbl">{{ 'Died'|t }}</span></div>
+    <span class="rs-op">=</span>
+    <div class="rs-item rs-total"><span class="rs-num">{{ summary.closing }}</span><span class="rs-lbl">{{ 'Closing'|t }}</span></div>
+  </div>
+
+  <p class="rs-note">
+    {{ 'Net @net head.'|t({'@net': (summary.net >= 0 ? '+' : '') ~ summary.net}) }}
+    {% if summary.leased_in or summary.leased_out %}
+      · {{ '@in leased in / @out leased out (shown separately)'|t({'@in': summary.leased_in, '@out': summary.leased_out}) }}
+    {% endif %}
+    {% if summary.unpriced %}
+      · <span class="rs-unpriced-flag">{{ '@n unpriced'|t({'@n': summary.unpriced}) }}</span> {{ '— no financial record yet'|t }}
+    {% endif %}
+    <br><small>{{ 'Opening is derived from the closing head and this year’s flows. Sale/purchase dates come from the linked financial transaction, or the record date when unpriced.'|t }}</small>
+  </p>
+
+  <div class="rs-tables">
+    {% for panel in [
+      {'title': 'Sales'|t, 'rows': sales, 'action': 'Record income'|t, 'dir': 'out', 'margin': true},
+      {'title': 'Purchases / intake'|t, 'rows': intake, 'action': 'Record expense'|t, 'dir': 'in', 'margin': false}
+    ] %}
+      <section class="rs-panel">
+        <h2>{{ panel.title }} ({{ year }})</h2>
+        {% if panel.rows %}
+          <table class="rs-table">
+            <thead><tr>
+              <th>{{ 'Animal'|t }}</th><th>{{ 'Date'|t }}</th><th class="rs-amt">{{ 'Amount'|t }}</th>
+              {% if panel.margin %}<th class="rs-amt">{{ 'Margin'|t }}</th>{% endif %}
+            </tr></thead>
+            <tbody>
+              {% for r in panel.rows %}
+                <tr>
+                  <td><a href="{{ r.url }}">{{ r.tag ?: r.label }}</a></td>
+                  <td>{{ r.date }}{% if r.approx %} <span class="rs-approx" title="{{ 'Approximate — no financial record'|t }}">≈</span>{% endif %}</td>
+                  <td class="rs-amt">
+                    {% if r.priced %}{{ currency }} {{ r.amount }}
+                    {% elseif r.record_url %}<a class="rs-record" href="{{ r.record_url }}">{{ panel.action }} →</a>
+                    {% else %}—{% endif %}
+                  </td>
+                  {% if panel.margin %}
+                    <td class="rs-amt {{ r.margin_negative ? 'rs-neg' : '' }}">
+                      {% if r.margin is not null %}{{ currency }} {{ r.margin }}{% else %}—{% endif %}
+                    </td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="rs-empty">{{ 'None recorded for @year.'|t({'@year': year}) }}</p>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+
+  {% if deaths %}
+    <section class="rs-panel rs-deaths">
+      <h2>{{ 'Death losses'|t }} ({{ year }})</h2>
+      <table class="rs-table">
+        <thead><tr><th>{{ 'Animal'|t }}</th><th>{{ 'Date'|t }}</th><th>{{ 'Cause'|t }}</th></tr></thead>
+        <tbody>
+          {% for d in deaths %}
+            <tr><td>{{ d.animal }}</td><td>{{ d.date }}</td><td>{{ d.cause ?: '—' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+
+</div>

@@ -110,6 +110,24 @@
     </a>
   {% endif %}
 
+  {% if sales_summary %}
+    <a class="rb-summary" href="{{ sales_summary.url }}">
+      <span class="rb-summary-head">
+        {{ 'Sales & Intake'|t }} ({{ sales_summary.year }})
+        {% if sales_summary.unpriced %}<span class="rb-summary-flag">{{ '@n unpriced'|t({'@n': sales_summary.unpriced}) }}</span>{% endif %}
+        <span class="rb-summary-go">{{ 'View →'|t }}</span>
+      </span>
+      <span class="rb-summary-boxes">
+        {% for box in sales_summary.boxes %}
+          <span class="rb-summary-box">
+            <span class="rb-summary-count">{{ box.count }}</span>
+            <span class="rb-summary-label">{{ box.title }}</span>
+          </span>
+        {% endfor %}
+      </span>
+    </a>
+  {% endif %}
+
   {# Herd economics tile — running cost vs projected market value (YTD). #}
   {% if economics %}
     <a class="rb-summary rd-econ" href="{{ economics.url }}">
