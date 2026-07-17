@@ -14,6 +14,15 @@
 #}
 <div class="ranch-dashboard ranch-fields-page">
 
+  {# Herd-aware pasture rotation: move a whole herd (group) in one movement. #}
+  <div class="rd-move-bar">
+    <span class="rd-move-label">{{ 'Move a herd to a pasture:'|t }}</span>
+    {% for herd in herds %}
+      <a class="rd-btn" href="{{ herd.move_url }}">{{ herd.name }} <span class="rd-btn-sub">({{ herd.head }})</span></a>
+    {% endfor %}
+    <a class="rd-btn rd-btn-ghost" href="{{ move_url }}">{{ 'Other / individual animals'|t }}</a>
+  </div>
+
   {% if map %}
     <div class="rd-map">{{ map }}</div>
   {% endif %}

@@ -307,6 +307,40 @@ class DashboardData {
   }
 
   /**
+   * Lists the herd (group) assets this species' active animals belong to.
+   *
+   * A "herd" is a farmOS group asset; membership comes from each animal's
+   * current `group` field. Used to offer a herd-aware move: moving the group
+   * moves every member in one movement log.
+   *
+   * @param array $type_tids
+   *   Species + breed term IDs.
+   *
+   * @return array<int, array{id:int,name:string,head:int}>
+   *   Herd groups with this species' head count, most-populous first.
+   */
+  public function getHerdGroups(array $type_tids): array {
+    $asset_storage = $this->entityTypeManager->getStorage('asset');
+    $groups = [];
+    foreach ($asset_storage->loadMultiple($this->getActiveAnimalIds($type_tids)) as $animal) {
+      if (!$animal->hasField('group')) {
+        continue;
+      }
+      foreach ($animal->get('group') as $ref) {
+        $group = $ref->entity;
+        if (!$group || !$group->get('archived')->isEmpty() && $group->get('archived')->value) {
+          continue;
+        }
+        $gid = (int) $group->id();
+        $groups[$gid] ??= ['id' => $gid, 'name' => $group->label(), 'head' => 0];
+        $groups[$gid]['head']++;
+      }
+    }
+    uasort($groups, fn($a, $b) => $b['head'] <=> $a['head']);
+    return array_values($groups);
+  }
+
+  /**
    * Computes the geodesic area of a WKT geometry in acres.
    *
    * Uses the spherical-excess formula on the polygon's lat/lon rings (farmOS

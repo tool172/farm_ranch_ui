@@ -224,6 +224,55 @@
   white-space: nowrap;
 }
 
+.ranch-dashboard .rd-move-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ranch-dashboard .rd-move-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rd-muted);
+  margin-right: 2px;
+}
+
+.ranch-dashboard .rd-btn {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 0.5px solid var(--rd-brand);
+  background: var(--rd-brand);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.ranch-dashboard .rd-btn:hover {
+  background: var(--rd-brand-dark);
+  border-color: var(--rd-brand-dark);
+}
+
+.ranch-dashboard .rd-btn-sub {
+  opacity: 0.8;
+  font-weight: 400;
+}
+
+.ranch-dashboard .rd-btn-ghost {
+  background: var(--rd-surface);
+  border-color: var(--rd-border);
+  color: var(--rd-text);
+}
+
+.ranch-dashboard .rd-btn-ghost:hover {
+  background: var(--rd-surface-2);
+  border-color: var(--rd-border);
+}
+
 .ranch-dashboard .rd-empty {
   font-size: 13px;
   color: var(--rd-muted);

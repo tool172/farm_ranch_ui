@@ -356,6 +356,17 @@ class DashboardController extends ControllerBase {
       'calves' => $plural($labels['young'] ?? 'young'),
     ];
 
+    // Herd-aware "move to pasture": one prefilled link to the Movement quick
+    // form per herd (group asset), moving every member in a single log.
+    $herds = [];
+    foreach ($this->dashboardData->getHerdGroups($context['type_tids']) as $herd) {
+      $herd['move_url'] = Url::fromRoute('farm.quick.movement', [], [
+        'query' => ['asset' => [$herd['id']]],
+      ])->toString();
+      $herds[] = $herd;
+    }
+    $move_url = Url::fromRoute('farm.quick.movement')->toString();
+
     return [
       '#theme' => 'ranch_fields',
       '#attached' => ['library' => ['farm_ranch_ui/dashboard']],
@@ -366,6 +377,8 @@ class DashboardController extends ControllerBase {
       '#not_in_use' => $not_in_use,
       '#head_labels' => $head_labels,
       '#unassigned' => $data['unassigned'],
+      '#herds' => $herds,
+      '#move_url' => $move_url,
       '#cache' => [
         'tags' => ['asset_list:animal', 'asset_list:land', 'taxonomy_term_list:animal_type'],
         'contexts' => ['user.permissions'],
