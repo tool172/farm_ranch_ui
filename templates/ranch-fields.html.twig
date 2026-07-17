@@ -53,6 +53,7 @@
     {% if unassigned %}
       <p class="rd-note">
         {% trans %}{{ unassigned }} animal has no current location.{% plural unassigned %}{{ unassigned }} animals have no current location.{% endtrans %}
+        <a class="rd-note-link" href="{{ path('farm_ranch_ui.assign_location', {'animal_type': animal_type}) }}">{{ 'Assign a location →'|t }}</a>
       </p>
     {% endif %}
   </div>

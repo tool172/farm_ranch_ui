@@ -267,6 +267,46 @@ class DashboardData {
   }
 
   /**
+   * Loads this species' active animals that have no current location.
+   *
+   * Mirrors the "unassigned" tally in getFields(): an animal counts as located
+   * only when one of its current `location` references is an active location
+   * land asset. Keyed by asset id for convenient form use.
+   *
+   * @param array $type_tids
+   *   Species + breed term IDs.
+   *
+   * @return \Drupal\asset\Entity\AssetInterface[]
+   *   Unlocated animal assets, keyed by id.
+   */
+  public function getUnlocatedAnimals(array $type_tids): array {
+    $asset_storage = $this->entityTypeManager->getStorage('asset');
+    $location_ids = $asset_storage->getQuery()
+      ->condition('type', 'land')
+      ->condition('archived', 0)
+      ->condition('is_location', 1)
+      ->accessCheck(TRUE)
+      ->execute();
+    $location_set = array_flip($location_ids);
+
+    $unlocated = [];
+    $animal_ids = $this->getActiveAnimalIds($type_tids);
+    foreach ($asset_storage->loadMultiple($animal_ids) as $animal) {
+      $located = FALSE;
+      foreach ($animal->get('location') as $ref) {
+        if (isset($location_set[$ref->target_id])) {
+          $located = TRUE;
+          break;
+        }
+      }
+      if (!$located) {
+        $unlocated[(int) $animal->id()] = $animal;
+      }
+    }
+    return $unlocated;
+  }
+
+  /**
    * Computes the geodesic area of a WKT geometry in acres.
    *
    * Uses the spherical-excess formula on the polygon's lat/lon rings (farmOS

@@ -63,6 +63,15 @@ farm_ranch_ui.wean:
       asset:
         type: 'entity:asset'
 
+farm_ranch_ui.assign_location:
+  path: '/ranch/dashboard/{animal_type}/assign-location'
+  defaults:
+    _form: '\Drupal\farm_ranch_ui\Form\AssignLocationForm'
+    _title: 'Assign location'
+  requirements:
+    _permission: 'access ranch ui'
+    _custom_access: '\Drupal\farm_ranch_ui\Access\DashboardAccess::check'
+
 farm_ranch_ui.wean_all:
   path: '/ranch/dashboard/{animal_type}/wean-all'
   defaults:

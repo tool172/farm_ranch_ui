@@ -222,6 +222,7 @@ function farm_ranch_ui_theme() {
     'ranch_fields' => [
       'variables' => [
         'species' => [],
+        'animal_type' => '',
         'map' => NULL,
         'in_use' => [],
         'not_in_use' => [],

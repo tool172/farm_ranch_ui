@@ -360,6 +360,7 @@ class DashboardController extends ControllerBase {
       '#theme' => 'ranch_fields',
       '#attached' => ['library' => ['farm_ranch_ui/dashboard']],
       '#species' => $context,
+      '#animal_type' => $animal_type,
       '#map' => $map,
       '#in_use' => $in_use,
       '#not_in_use' => $not_in_use,

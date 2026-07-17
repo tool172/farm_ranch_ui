@@ -218,6 +218,12 @@
   margin: 6px 0 0;
 }
 
+.ranch-dashboard .rd-note-link {
+  margin-left: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .ranch-dashboard .rd-empty {
   font-size: 13px;
   color: var(--rd-muted);
